@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#0b0f17" />
+    <title>Jarvis</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Conectar -->
+    <div class="screen" id="scrConnect">
+      <div class="hero">
+        <canvas class="orb big" id="orbConnect"></canvas>
+        <h1>Conectar ao PC</h1>
+        <p class="muted">Deixe o app do PC aberto e o celular no mesmo Wi-Fi.</p>
+      </div>
+      <div class="card">
+        <button class="primary wide" id="btnScan">Procurar meu PC</button>
+        <p class="muted small" id="scanStatus"></p>
+        <label>Endereço do PC (aparece em Configurações › Celular)</label>
+        <input id="addr" inputmode="url" placeholder="192.168.0.10:7777" />
+        <label>Código de 6 números</label>
+        <input id="code" inputmode="numeric" maxlength="6" placeholder="000000" />
+        <button class="primary wide" id="btnPair">Conectar</button>
+        <p class="err" id="pairErr"></p>
+      </div>
+      <button class="link" id="btnSolo">Usar só no celular por enquanto</button>
+    </div>
+
+    <!-- Principal -->
+    <div class="screen" id="scrMain" hidden>
+      <header>
+        <div class="who"><b id="aiName">Jarvis</b><span class="status" id="pcStatus"><i></i><span>PC offline</span></span></div>
+        <button class="icon" id="btnSettings" aria-label="Ajustes">⚙</button>
+      </header>
+
+      <nav class="tabs">
+        <button data-tab="chat" class="active">Conversa</button>
+        <button data-tab="ctrl">Controle do PC</button>
+        <button data-tab="list">Tarefas</button>
+      </nav>
+
+      <section data-tab="chat" class="tab active">
+        <div class="orbWrap"><canvas class="orb" id="orb"></canvas><div class="live" id="live"></div></div>
+        <div class="chat" id="chat"></div>
+        <form class="ask" id="askForm" autocomplete="off">
+          <input id="askInput" placeholder="Peça qualquer coisa…" />
+          <button type="button" class="mic" id="btnMic" aria-label="Falar">
+            <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
+          </button>
+        </form>
+      </section>
+
+      <section data-tab="ctrl" class="tab">
+        <div class="card">
+          <h3>Mídia no PC</h3>
+          <div class="grid3">
+            <button data-q="anterior">⏮</button><button data-q="play_pause">⏯</button><button data-q="proxima">⏭</button>
+          </div>
+          <h3>Volume <span class="muted" id="volVal"></span></h3>
+          <input type="range" min="0" max="100" id="vol" />
+          <div class="grid3"><button data-q="vol_menos">−10</button><button data-q="mudo">Mudo</button><button data-q="vol_mais">+10</button></div>
+        </div>
+        <div class="card">
+          <h3>Ações rápidas</h3>
+          <div class="grid2">
+            <button data-q="bloquear">🔒 Bloquear PC</button>
+            <button id="btnSendClip">📋 Enviar copiado</button>
+            <button id="btnSayPc">🗣 Falar no PC</button>
+            <button data-ask="como está o PC?">💻 Status do PC</button>
+          </div>
+          <div id="shortcutBtns" class="grid2"></div>
+        </div>
+      </section>
+
+      <section data-tab="list" class="tab">
+        <div class="card">
+          <h3>Tarefas</h3>
+          <ul class="list" id="tasks"></ul>
+          <form class="row" id="taskForm"><input id="taskInput" placeholder="Nova tarefa" /><button>+</button></form>
+        </div>
+        <div class="card"><h3>Lembretes</h3><ul class="list" id="reminders"></ul></div>
+      </section>
+    </div>
+
+    <!-- Ajustes -->
+    <div class="sheet" id="sheet" hidden>
+      <div class="card">
+        <h3>Ajustes</h3>
+        <label class="check"><input type="checkbox" id="optSpeak" /> Responder falando</label>
+        <label>Velocidade da voz <span id="rateVal"></span></label>
+        <input type="range" min="0.7" max="1.6" step="0.05" id="optRate" />
+        <label class="check"><input type="checkbox" id="optAuto" /> Começar ouvindo ao abrir o app</label>
+        <hr />
+        <p class="muted small">Quando o PC estiver desligado, o celular usa a própria IA. Cole uma chave grátis do Gemini (aistudio.google.com/apikey):</p>
+        <input id="optKey" type="password" placeholder="Chave do Gemini (opcional)" />
+        <hr />
+        <p class="small" id="pcInfo"></p>
+        <button class="wide" id="btnReconnect">Conectar a outro PC</button>
+        <button class="wide primary" id="btnCloseSheet">Fechar</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

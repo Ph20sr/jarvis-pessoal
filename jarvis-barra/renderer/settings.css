@@ -1,0 +1,58 @@
+:root { --accent: #22d3ee; --accent2: #3b82f6; --bg: #0b0f17; --card: #121826; --line: #1f2739; --text: #e8eef9; --muted: #8b96ab; }
+* { box-sizing: border-box; }
+body { margin: 0; display: flex; height: 100vh; background: var(--bg); color: var(--text); font: 14px/1.5 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; }
+aside { width: 230px; border-right: 1px solid var(--line); padding: 18px 12px; flex: none; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; }
+.brand canvas { width: 40px; height: 40px; }
+.brand small { display: block; color: var(--muted); font-size: 11px; }
+nav a { display: block; padding: 9px 12px; border-radius: 10px; color: var(--muted); cursor: pointer; margin-bottom: 2px; }
+nav a:hover { background: #151c2c; color: var(--text); }
+nav a.active { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--text); }
+main { flex: 1; overflow-y: auto; padding: 28px 36px 60px; }
+section { display: none; max-width: 760px; }
+section.active { display: block; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+h3 { margin: 0 0 10px; font-size: 15px; }
+.lead { color: var(--muted); margin: 0 0 18px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin: 14px 0; }
+label { display: block; margin: 10px 0 4px; color: var(--muted); font-size: 13px; }
+label.check { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 14px; }
+input, select, textarea {
+  width: 100%; margin-top: 4px; background: #0b111d; border: 1px solid var(--line); color: var(--text);
+  border-radius: 10px; padding: 9px 12px; font: inherit; outline: none;
+}
+input[type='checkbox'] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+input[type='range'] { padding: 0; accent-color: var(--accent); }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.row input { margin-top: 0; }
+button {
+  background: #1b2436; color: var(--text); border: 1px solid var(--line); padding: 9px 16px; border-radius: 10px; cursor: pointer; font: inherit; white-space: nowrap;
+}
+button:hover { border-color: var(--accent); }
+button.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #00131a; font-weight: 650; border: none; margin-top: 12px; padding: 11px 22px; }
+button.ghost { background: transparent; }
+button.danger { color: #f87171; }
+.hint { color: var(--muted); font-size: 12.5px; margin: 6px 0; }
+a { color: var(--accent); }
+code { background: #0b111d; padding: 1px 6px; border-radius: 6px; }
+.themes { display: flex; gap: 10px; flex-wrap: wrap; }
+.theme { width: 44px; height: 44px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; }
+.theme.sel { border-color: #fff; }
+.code { font-size: 44px; letter-spacing: 10px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 10px 0; color: var(--accent); }
+.addrs li { font-family: Consolas, monospace; font-size: 15px; }
+.list { list-style: none; padding: 0; margin: 0; }
+.list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.list li:last-child { border: none; }
+.list .empty { color: var(--muted); }
+.pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #1b2436; color: var(--muted); vertical-align: middle; margin-left: 6px; }
+.pill.on { background: #064e3b; color: #6ee7b7; }
+table.shortcuts { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+table.shortcuts th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; padding: 4px; }
+table.shortcuts td { padding: 4px; }
+table.shortcuts td:nth-child(1) { width: 26%; }
+table.shortcuts td:nth-child(2) { width: 16%; }
+table.shortcuts input, table.shortcuts select { margin: 0; }
+.toast { position: fixed; bottom: 20px; right: 20px; background: #1b2436; border: 1px solid var(--accent); padding: 10px 16px; border-radius: 12px; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+.toast.show { opacity: 1; }

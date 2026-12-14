@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: data:" />
+    <title>Configurações</title>
+    <link rel="stylesheet" href="settings.css" />
+  </head>
+  <body>
+    <aside>
+      <div class="brand"><canvas id="orb"></canvas><div><b id="brandName">Jarvis</b><small id="ver"></small></div></div>
+      <nav id="nav">
+        <a data-tab="inicio">Início</a>
+        <a data-tab="ia">Inteligência</a>
+        <a data-tab="voz">Voz</a>
+        <a data-tab="celular">Celular</a>
+        <a data-tab="atalhos">Atalhos e automações</a>
+        <a data-tab="memoria">Memória e tarefas</a>
+        <a data-tab="geral">Geral</a>
+      </nav>
+    </aside>
+    <main>
+      <!-- INÍCIO -->
+      <section data-tab="inicio">
+        <h1>Vamos dar vida ao seu assistente</h1>
+        <p class="lead">Três passos e pronto. Tudo grátis.</p>
+        <div class="card">
+          <h3>1. Quem é ele</h3>
+          <div class="grid2">
+            <label>Nome do assistente<input data-cfg="name" placeholder="Jarvis" /></label>
+            <label>Como ele te chama<input data-cfg="userName" placeholder="Pedro" /></label>
+          </div>
+          <label>Personalidade
+            <select data-cfg="personality">
+              <option value="parceiro">Parceiro — descontraído e bem-humorado</option>
+              <option value="mordomo">Mordomo — elegante, formal, humor seco</option>
+              <option value="direto">Direto — curto e objetivo</option>
+              <option value="sarcastico">Sarcástico — espirituoso e provocador</option>
+              <option value="animado">Animado — cheio de energia</option>
+            </select>
+          </label>
+          <label>Visual</label>
+          <div class="themes" id="themes"></div>
+        </div>
+        <div class="card">
+          <h3>2. Cérebro (IA grátis)</h3>
+          <p>Recomendado: <b>Google Gemini</b>. Crie uma chave grátis em
+            <a href="#" data-link="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a> e cole aqui.</p>
+          <div class="row">
+            <input id="quickKey" type="password" placeholder="Cole a chave do Gemini (começa com AIza…)" />
+            <button id="quickKeySave">Salvar</button>
+          </div>
+          <p class="hint" id="quickKeyStatus"></p>
+          <p class="hint">Sem chave ele funciona no modo simples (comandos diretos). Outras opções na aba Inteligência.</p>
+        </div>
+        <div class="card">
+          <h3>3. Teste</h3>
+          <div class="row"><button id="testAll">Testar a IA</button><button class="ghost" id="testVoice">Testar a voz</button></div>
+          <p class="hint" id="testOut"></p>
+          <button class="primary" id="finish">Pronto! Pode começar</button>
+          <p class="hint">Depois diga <b id="wakeHint">“Ei, Jarvis”</b> ou aperte <b id="hkHint">Ctrl+Shift+Espaço</b>. A barra fica no topo da tela.</p>
+        </div>
+      </section>
+
+      <!-- IA -->
+      <section data-tab="ia">
+        <h1>Inteligência</h1>
+        <div class="card">
+          <label>Provedor<select data-cfg="provider" id="provider"></select></label>
+          <div id="keyBox">
+            <label>Chave de API <span class="hint" id="keyState"></span>
+              <div class="row"><input id="apiKey" type="password" placeholder="Cole a chave aqui" /><button id="saveKey">Salvar chave</button></div>
+            </label>
+            <p class="hint">Pegue uma chave grátis: <a href="#" id="keyLink"></a></p>
+          </div>
+          <div class="grid2">
+            <label>Modelo (opcional)<input data-cfg="model" id="model" /></label>
+            <label>Endereço (opcional)<input data-cfg="baseUrl" id="baseUrl" /></label>
+          </div>
+          <button id="testAi">Testar</button>
+          <p class="hint" id="testAiOut"></p>
+        </div>
+        <div class="card">
+          <h3>Instruções extras</h3>
+          <textarea data-cfg="customPrompt" rows="4" placeholder="Ex.: Sou programador e trabalho com vendas. Seja breve de manhã."></textarea>
+        </div>
+      </section>
+
+      <!-- VOZ -->
+      <section data-tab="voz">
+        <h1>Voz</h1>
+        <div class="card">
+          <label class="check"><input type="checkbox" data-cfg="wakeEnabled" /> Ouvir a palavra de ativação o tempo todo (offline, nada sai do PC)</label>
+          <label>Palavra de ativação<input data-cfg="wakeWord" placeholder="Ei, Jarvis" /></label>
+          <p class="hint">Use o nome do assistente. Nomes com sons bem distintos funcionam melhor.</p>
+          <p class="hint" id="voskState"></p>
+        </div>
+        <div class="card">
+          <label class="check"><input type="checkbox" data-cfg="speakReplies" /> Responder falando</label>
+          <label>Voz
+            <select data-cfg="voiceEngine">
+              <option value="piper">Voz neural offline (Piper, pt-BR)</option>
+              <option value="sistema">Voz do Windows</option>
+            </select>
+          </label>
+          <label>Velocidade <span id="rateVal"></span><input type="range" min="0.7" max="1.5" step="0.05" data-cfg="voiceRate" /></label>
+          <button id="testVoice2">Ouvir exemplo</button>
+          <p class="hint" id="piperState"></p>
+        </div>
+      </section>
+
+      <!-- CELULAR -->
+      <section data-tab="celular">
+        <h1>Conectar o celular</h1>
+        <div class="card">
+          <p>No app Android, toque em <b>Conectar ao PC</b>. Ele procura o PC sozinho na mesma rede Wi-Fi. Depois digite este código:</p>
+          <div class="code" id="pairCode">------</div>
+          <div class="row"><button class="ghost" id="newCode">Gerar outro código</button><span class="hint">O código muda a cada 10 minutos.</span></div>
+          <p>Se ele não achar o PC, digite um destes endereços no celular:</p>
+          <ul id="addrs" class="addrs"></ul>
+          <p class="hint">Na primeira vez o Windows pode perguntar sobre o firewall: marque <b>Redes privadas</b> e permita.</p>
+          <p class="hint">Fora de casa: instale o Tailscale (grátis) no PC e no celular com a mesma conta e use o endereço que começa com 100.</p>
+        </div>
+        <div class="card">
+          <h3>Celulares pareados <span class="pill" id="phoneOnline">offline</span></h3>
+          <ul id="devices" class="list"></ul>
+        </div>
+      </section>
+
+      <!-- ATALHOS -->
+      <section data-tab="atalhos">
+        <h1>Atalhos e automações</h1>
+        <p class="lead">Diga “atalho &lt;nome&gt;” ou peça naturalmente. Serve para OBS, jogos, câmera, casa inteligente (Home Assistant, Smart Life via IFTTT), n8n, Zapier, Make…</p>
+        <div class="card">
+          <table class="shortcuts">
+            <thead><tr><th>Nome</th><th>Tipo</th><th>Valor</th><th></th></tr></thead>
+            <tbody id="shortcuts"></tbody>
+          </table>
+          <button id="addShortcut">+ Novo atalho</button>
+          <p class="hint"><b>Teclas</b>: formato do SendKeys (^ = Ctrl, + = Shift, % = Alt). Ex.: <code>^+{F9}</code> = Ctrl+Shift+F9 (configure o mesmo atalho no OBS).<br />
+            <b>Comando</b>: comando do Windows. Ex.: <code>start steam://rungameid/730</code><br />
+            <b>Site</b>: endereço que abre no navegador.<br />
+            <b>Webhook</b>: URL que recebe um POST (Home Assistant, n8n, Zapier, Make, IFTTT).</p>
+        </div>
+      </section>
+
+      <!-- MEMÓRIA -->
+      <section data-tab="memoria">
+        <h1>Memória e tarefas</h1>
+        <div class="card"><h3>O que ele sabe sobre você</h3><ul id="memories" class="list"></ul><p class="hint">Diga “lembra que…” para ensinar algo novo.</p></div>
+        <div class="card"><h3>Tarefas</h3><ul id="tasks" class="list"></ul></div>
+        <div class="card"><h3>Lembretes</h3><ul id="reminders" class="list"></ul></div>
+        <div class="card"><h3>Hábitos que ele aprendeu</h3><ul id="habits" class="list"></ul><p class="hint">Quando algo se repete 3 dias no mesmo horário, ele passa a sugerir.</p></div>
+      </section>
+
+      <!-- GERAL -->
+      <section data-tab="geral">
+        <h1>Geral</h1>
+        <div class="card">
+          <label>Atalho de teclado para chamar<input data-cfg="hotkey" placeholder="Control+Shift+Space" /></label>
+          <label class="check"><input type="checkbox" data-cfg="hideFullscreen" /> Esconder a barra durante jogos e vídeos em tela cheia</label>
+          <label class="check"><input type="checkbox" data-cfg="launchAtLogin" /> Iniciar junto com o Windows</label>
+          <label>Sua cidade (para o clima)<input data-cfg="city" placeholder="São Paulo" /></label>
+          <label>Pasta padrão do Claude Code<input data-cfg="claudeFolder" placeholder="C:\Users\voce\projetos" /></label>
+          <label>Porta da conexão com o celular<input data-cfg="phonePort" type="number" /></label>
+          <p class="hint">Mudar a porta exige reiniciar o app.</p>
+        </div>
+      </section>
+    </main>
+    <div class="toast" id="toast"></div>
+    <script type="module" src="settings.js"></script>
+  </body>
+</html>

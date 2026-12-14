@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' http://127.0.0.1:* blob: data:; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' data:" />
+    <link rel="stylesheet" href="bar.css" />
+  </head>
+  <body>
+    <div id="shell" class="shell idle">
+      <div class="pill" id="pill">
+        <canvas id="orb" width="64" height="64"></canvas>
+        <div class="pill-text">
+          <div class="name" id="name">Jarvis</div>
+          <div class="status" id="status">Diga “Ei Jarvis”</div>
+        </div>
+        <div class="pill-right">
+          <span class="phone-dot" id="phoneDot" title="Celular"></span>
+          <span class="clock" id="clock">--:--</span>
+          <button class="icon" id="btnMic" title="Falar">
+            <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
+          </button>
+          <button class="icon" id="btnKey" title="Digitar">
+            <svg viewBox="0 0 24 24"><path d="M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm-9 3h2v2h-2V8Zm0 3h2v2h-2v-2ZM8 8h2v2H8V8Zm0 3h2v2H8v-2Zm-1 2H5v-2h2v2Zm0-3H5V8h2v2Zm9 7H8v-2h8v2Zm0-4h-2v-2h2v2Zm0-3h-2V8h2v2Zm3 3h-2v-2h2v2Zm0-3h-2V8h2v2Z"/></svg>
+          </button>
+          <button class="icon" id="btnCfg" title="Configurações">
+            <svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5L19.4 13ZM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7Z"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="panel" id="panel">
+        <div class="you" id="you"></div>
+        <div class="reply" id="reply"></div>
+        <div class="chips" id="chips"></div>
+        <form id="form" autocomplete="off">
+          <input id="input" placeholder="Peça qualquer coisa…  (Enter envia, Esc fecha)" />
+        </form>
+      </div>
+    </div>
+    <script src="../node_modules/vosk-browser/dist/vosk.js"></script>
+    <script type="module" src="bar.js"></script>
+  </body>
+</html>
