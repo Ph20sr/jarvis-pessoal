@@ -32,6 +32,15 @@ jobs:
       - name: Testes
         working-directory: jarvis-barra
         run: npm test
+      - name: Testar ponte com o Windows
+        working-directory: jarvis-barra
+        shell: pwsh
+        run: |
+          $cmds = @('{"id":1,"cmd":"ping","args":{}}','{"id":2,"cmd":"sysinfo","args":{}}','{"id":3,"cmd":"findApp","args":{"nome":"notepad"}}','{"id":4,"cmd":"fullscreen","args":{"pid":0}}','{"id":5,"cmd":"activeWindow","args":{}}','{"id":6,"cmd":"getVolume","args":{}}')
+          $out = $cmds | powershell.exe -NoProfile -ExecutionPolicy Bypass -File core/bridge.ps1
+          $out
+          if (-not ($out -match '"data":"pong"')) { throw 'a ponte não respondeu' }
+          if (-not ($out -match 'ram_total_gb')) { throw 'sysinfo falhou' }
       - name: Voz offline (Vosk + Piper)
         working-directory: jarvis-barra
         run: node scripts/fetch-resources.mjs
