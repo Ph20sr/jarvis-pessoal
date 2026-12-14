@@ -51,11 +51,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
       # Mesma chave de assinatura entre versões, para o APK atualizar por cima.
       - name: Chave de assinatura
         uses: actions/cache@v4
