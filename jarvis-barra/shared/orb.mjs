@@ -1,5 +1,6 @@
 // Orbe animado que dá "vida" ao assistente. Usado no PC e no celular.
 export const THEMES = {
+  lima: ['#c6f432', '#65a30d'],
   ciano: ['#22d3ee', '#3b82f6'],
   roxo: ['#a78bfa', '#ec4899'],
   verde: ['#34d399', '#06b6d4'],
@@ -10,7 +11,7 @@ export const THEMES = {
 };
 
 export function applyTheme(name, root = document.documentElement) {
-  const [a, b] = THEMES[name] || THEMES.ciano;
+  const [a, b] = THEMES[name] || THEMES.lima;
   root.style.setProperty('--accent', a);
   root.style.setProperty('--accent2', b);
   return [a, b];
@@ -19,7 +20,7 @@ export function applyTheme(name, root = document.documentElement) {
 // state: idle | listening | thinking | speaking | error
 export function createOrb(canvas) {
   const ctx = canvas.getContext('2d');
-  let colors = THEMES.ciano;
+  let colors = THEMES.lima;
   let state = 'idle';
   let level = 0;
   let smooth = 0;

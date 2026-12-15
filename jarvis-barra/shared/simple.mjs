@@ -70,8 +70,8 @@ export function parseSimple(text, cfg = {}) {
   if ((m = t.match(/^(?:fecha|fechar|encerra) (?:o |a )?(.+)$/))) return { tool: 'fechar_app', args: { nome: m[1] } };
 
   // Informações
-  if (/\b(que horas|horas sao)\b/.test(t))
-    return { tool: 'falar', args: { texto: `Agora são ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.` } };
+  if (/\b(que horas|horas sao)\b/.test(t)) return { tool: 'hora', args: {} };
+  if (/\b(meu dia|minha agenda|o que (eu )?tenho (pra )?hoje|resumo do dia)\b/.test(t)) return { tool: 'agenda', args: {} };
   if (/\b(que dia|data de hoje)\b/.test(t))
     return { tool: 'falar', args: { texto: `Hoje é ${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}.` } };
   if ((m = t.match(/\b(?:clima|tempo|previsao|temperatura)(?: (?:em|de|no|na) (.+))?$/))) return { tool: 'clima', args: { cidade: m[1] || '' } };

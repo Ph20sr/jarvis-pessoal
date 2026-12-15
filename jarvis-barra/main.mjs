@@ -17,7 +17,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const VERSION = app.getVersion();
 const RES_DIR = app.isPackaged ? path.join(process.resourcesPath, 'res') : path.join(__dirname, 'resources');
 const BAR_W = 760;
-const BAR_H = 520;
+const BAR_H = 640;
 
 if (!app.requestSingleInstanceLock()) app.quit();
 app.setAppUserModelId('com.jarvispessoal.barra');
@@ -247,7 +247,7 @@ app.whenReady().then(async () => {
     handlers: {
       onTool: onToolUsed,
       onPhoneAsk: (text) => sendBar('bar:event', { kind: 'phone-ask', text }),
-      onPhoneReply: (text, reply) => sendBar('bar:event', { kind: 'phone-reply', text: reply }),
+      onPhoneReply: (text, reply, results) => sendBar('bar:event', { kind: 'phone-reply', text: reply, results }),
       onPhoneStatus: (online) => {
         sendBar('bar:phone', online);
         settingsWin?.webContents.send('settings:phone', online);

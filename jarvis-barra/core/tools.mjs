@@ -79,7 +79,7 @@ export async function weather(city) {
   if (!g) throw new Error(`não achei a cidade ${q}`);
   const w = JSON.parse(
     await getText(
-      `https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=auto&forecast_days=3`,
+      `https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability&forecast_hours=12&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=auto&forecast_days=3`,
     ),
   );
   const codes = {
@@ -101,7 +101,14 @@ export async function weather(city) {
       umidade: w.current.relative_humidity_2m,
       vento_kmh: w.current.wind_speed_10m,
       condicao: codes[w.current.weather_code] || '',
+      codigo: w.current.weather_code,
     },
+    por_hora: (w.hourly?.time || []).slice(1, 6).map((t, i) => ({
+      hora: t.slice(11, 13) + 'h',
+      temp: w.hourly.temperature_2m[i + 1],
+      codigo: w.hourly.weather_code[i + 1],
+      chuva: w.hourly.precipitation_probability?.[i + 1] ?? 0,
+    })),
     proximos_dias: dias,
   };
 }
@@ -111,8 +118,15 @@ export async function news(topic) {
     ? `https://news.google.com/rss/search?q=${encodeURIComponent(topic)}&hl=pt-BR&gl=BR&ceid=BR:pt-419`
     : 'https://news.google.com/rss?hl=pt-BR&gl=BR&ceid=BR:pt-419';
   const xml = await getText(url);
-  const items = [...xml.matchAll(/<item>[\s\S]*?<title>([\s\S]*?)<\/title>[\s\S]*?<link>([\s\S]*?)<\/link>/g)].slice(0, 6);
-  return items.map((m) => ({ titulo: decode(m[1]), link: decode(m[2]) }));
+  const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, 6);
+  return items.map((m) => {
+    const it = m[1];
+    const get = (tag) => decode(it.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`))?.[1] || '');
+    const fonte = get('source');
+    let titulo = get('title');
+    if (fonte && titulo.endsWith(' - ' + fonte)) titulo = titulo.slice(0, -(fonte.length + 3));
+    return { titulo, link: get('link'), fonte };
+  });
 }
 
 export async function webSearch(q) {
@@ -162,6 +176,27 @@ export function createPcTools({ store, scheduler, hub, openExternal, openPath, n
       description: 'Só responde algo para o usuário (uso interno).',
       parameters: { type: 'object', properties: { texto: { type: 'string' } }, required: ['texto'] },
       run: async (a) => ({ ok: true, fala: a.texto }),
+    },
+    {
+      name: 'hora',
+      description: 'Mostra a hora e a data de agora num cartão.',
+      parameters: { type: 'object', properties: {} },
+      run: async () => {
+        const d = new Date();
+        return { ok: true, fala: `Agora são ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}, ${d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}.` };
+      },
+    },
+    {
+      name: 'agenda',
+      description: 'Resumo do dia do usuário ("meu dia", "o que tenho hoje"): tarefas pendentes e lembretes de hoje, num cartão.',
+      parameters: { type: 'object', properties: {} },
+      run: async () => {
+        const fim = new Date();
+        fim.setHours(23, 59, 59, 999);
+        const lembretes = scheduler.listReminders().filter((r) => r.quando <= fim.getTime());
+        const tarefas = store.data.tasks.filter((t) => !t.feita).map((t) => t.texto);
+        return { ok: true, tarefas, lembretes: lembretes.map((r) => ({ texto: r.texto, quando: r.quando })) };
+      },
     },
     {
       name: 'abrir_app',
@@ -219,7 +254,7 @@ export function createPcTools({ store, scheduler, hub, openExternal, openPath, n
       run: async (a, ctx) => {
         const uri = `spotify:search:${encodeURIComponent(a.busca)}`;
         const r = await onDevice(a, ctx, { type: 'open', url: uri }, () => openPc(uri));
-        return { ...r, obs: 'abriu a busca no Spotify; o usuário escolhe a faixa (ou peça "play")' };
+        return { ...r, busca: a.busca, obs: 'abriu a busca no Spotify; o usuário escolhe a faixa (ou peça "play")' };
       },
     },
     {
@@ -300,7 +335,7 @@ export function createPcTools({ store, scheduler, hub, openExternal, openPath, n
         if (acao === 'cancelar') return { ok: scheduler.cancelReminder(a.id) };
         const r = scheduler.addReminder(a);
         hub.sendToPhones({ type: 'reminders', reminders: scheduler.listReminders() });
-        return { ok: true, quando: new Date(r.quando).toLocaleString('pt-BR', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) };
+        return { ok: true, texto: r.texto, quando: new Date(r.quando).toLocaleString('pt-BR', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) };
       },
     },
     {
@@ -319,7 +354,8 @@ export function createPcTools({ store, scheduler, hub, openExternal, openPath, n
         }
         if (a.acao === 'limpar') store.data.tasks = tasks.filter((t) => !t.feita);
         store.saveData();
-        return { ok: true, pendentes: store.data.tasks.filter((t) => !t.feita).map((t, i) => `${i + 1}. ${t.texto}`) };
+        const pend = store.data.tasks.filter((t) => !t.feita);
+        return { ok: true, pendentes: pend.map((t, i) => `${i + 1}. ${t.texto}`), pendentes_lista: pend.map((t) => t.texto) };
       },
     },
     {

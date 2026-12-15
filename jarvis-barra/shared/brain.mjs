@@ -128,8 +128,10 @@ export function createBrain({ getConfig, getTools, getContext, fetchImpl }) {
     const tool = tools.find((t) => t.name === name);
     if (!tool) return { ok: false, erro: `ferramenta ${name} não existe` };
     try {
-      const out = await tool.run(args || {}, ctx);
-      return out === undefined ? { ok: true } : out;
+      let out = await tool.run(args || {}, ctx);
+      if (out === undefined) out = { ok: true };
+      ctx.results?.push({ tool: name, out });
+      return out;
     } catch (e) {
       return { ok: false, erro: String(e?.message || e) };
     }
@@ -141,11 +143,11 @@ export function createBrain({ getConfig, getTools, getContext, fetchImpl }) {
     if (!intent) {
       return {
         reply: 'No modo simples eu só entendo comandos diretos, tipo "toca lofi", "abre o Chrome", "volume 30" ou "me lembra de beber água em 20 minutos".',
-        actions: ctx.actions,
+        actions: ctx.actions, results: ctx.results,
       };
     }
     const tool = tools.find((t) => t.name === intent.tool);
-    if (!tool) return { reply: 'Isso eu não consigo fazer neste aparelho.', actions: ctx.actions, usedTools: [] };
+    if (!tool) return { reply: 'Isso eu não consigo fazer neste aparelho.', actions: ctx.actions, results: ctx.results, usedTools: [] };
     if (tool.confirm) {
       pendingConfirm.set(ctx.device, { name: intent.tool, args: intent.args });
       return { reply: tool.confirm(intent.args), actions: [], usedTools: [intent.tool], awaitingConfirm: true };
@@ -153,13 +155,13 @@ export function createBrain({ getConfig, getTools, getContext, fetchImpl }) {
     const out = await runTool(tools, intent.tool, intent.args, ctx);
     const reply = out?.fala || out?.erro || intent.say || 'Feito.';
     ctx.onTool?.(intent.tool, intent.args, out);
-    return { reply, actions: ctx.actions, usedTools: [intent.tool] };
+    return { reply, actions: ctx.actions, results: ctx.results, usedTools: [intent.tool] };
   }
 
   async function ask(text, { device = 'pc', onTool } = {}) {
     const cfg = getConfig();
     const tools = getTools(device);
-    const ctx = { device, actions: [], onTool, confirmed: false };
+    const ctx = { device, actions: [], onTool, confirmed: false, results: [] };
     const pending = pendingConfirm.get(device);
 
     // Resposta a uma confirmação pendente ("sim"/"não").
@@ -168,7 +170,7 @@ export function createBrain({ getConfig, getTools, getContext, fetchImpl }) {
       if (/^\s*(sim|pode|confirmo|claro|manda|vai|ok|isso|positivo|faz)\b/i.test(text)) {
         const out = await runTool(tools, pending.name, pending.args, { ...ctx, confirmed: true });
         onTool?.(pending.name, pending.args, out);
-        return { reply: out?.fala || (out?.ok === false ? `Não deu: ${out.erro}` : 'Feito.'), actions: ctx.actions };
+        return { reply: out?.fala || (out?.ok === false ? `Não deu: ${out.erro}` : 'Feito.'), actions: ctx.actions, results: ctx.results };
       }
       if (/^\s*(n[aã]o|cancela|deixa|esquece|para)\b/i.test(text)) return { reply: 'Beleza, cancelado.', actions: [] };
     }
@@ -199,7 +201,7 @@ export function createBrain({ getConfig, getTools, getContext, fetchImpl }) {
         if (!calls.length) {
           const reply = cleanReply(msg.content) || 'Feito.';
           hist.push({ role: 'assistant', content: reply });
-          return { reply, actions: ctx.actions, usedTools: used };
+          return { reply, actions: ctx.actions, results: ctx.results, usedTools: used };
         }
         const assistantMsg = { role: 'assistant', content: msg.content || '', tool_calls: calls };
         messages.push(assistantMsg);
@@ -225,11 +227,11 @@ export function createBrain({ getConfig, getTools, getContext, fetchImpl }) {
           hist.push(toolMsg);
           if (out?.precisa_confirmar) {
             hist.push({ role: 'assistant', content: out.fala });
-            return { reply: out.fala, actions: ctx.actions, usedTools: used, awaitingConfirm: true };
+            return { reply: out.fala, actions: ctx.actions, results: ctx.results, usedTools: used, awaitingConfirm: true };
           }
         }
       }
-      return { reply: 'Fiz o que deu, mas me perdi no meio do caminho. Pode repetir?', actions: ctx.actions, usedTools: used };
+      return { reply: 'Fiz o que deu, mas me perdi no meio do caminho. Pode repetir?', actions: ctx.actions, results: ctx.results, usedTools: used };
     } catch (e) {
       hist.pop();
       // IA fora do ar: tenta resolver como comando simples.
