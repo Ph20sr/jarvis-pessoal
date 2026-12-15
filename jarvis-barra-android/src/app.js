@@ -10,6 +10,11 @@ import { SpeechRecognition } from '@capacitor-community/speech-recognition';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { createOrb, applyTheme } from '../../jarvis-barra/shared/orb.mjs';
 import { createBrain } from '../../jarvis-barra/shared/brain.mjs';
+import { cardFor, newsCard, CARD_CSS } from '../../jarvis-barra/shared/cards.mjs';
+
+const cardStyle = document.createElement('style');
+cardStyle.textContent = CARD_CSS;
+document.head.appendChild(cardStyle);
 import { createPhoneTools } from './phone-tools.js';
 import { discoverPc } from './discover.js';
 
@@ -21,7 +26,7 @@ const S = {
   base: '',
   token: '',
   name: 'Jarvis',
-  theme: 'ciano',
+  theme: 'lima',
   speak: true,
   rate: 1.0,
   autoListen: false,
@@ -220,6 +225,33 @@ function addMsg(kind, text, chips) {
   return d;
 }
 
+// Cartões iguais aos da barra do PC.
+let news = { items: [], i: 0 };
+function renderCards(results) {
+  const seen = new Set();
+  for (const r of results || []) {
+    if (seen.has(r.tool)) continue;
+    seen.add(r.tool);
+    if (r.tool === 'noticias') news = { items: r.out.manchetes || [], i: 0 };
+    const html = cardFor(r.tool, r.out, {});
+    if (!html) continue;
+    const wrap = document.createElement('div');
+    wrap.className = 'cardwrap';
+    wrap.innerHTML = html;
+    $('chat').appendChild(wrap);
+  }
+  $('chat').scrollTop = $('chat').scrollHeight;
+}
+$('chat').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  if (b.dataset.act === 'open') runAction({ type: 'open', url: b.dataset.url });
+  if (b.dataset.act === 'news-next' && news.items.length) {
+    news.i = (news.i + 1) % news.items.length;
+    b.closest('.card').outerHTML = newsCard(news.items, news.i);
+  }
+});
+
 let busy = false;
 async function ask(text) {
   text = String(text || '').trim();
@@ -247,6 +279,7 @@ async function ask(text) {
   wait.remove();
   const chips = out.awaitingConfirm ? [['Sim', () => ask('sim')], ['Não', () => ask('não')]] : null;
   addMsg('ai', out.reply, chips);
+  renderCards(out.results);
   for (const a of out.actions || []) await runAction(a);
   orb.setState('idle');
   busy = false;

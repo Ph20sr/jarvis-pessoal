@@ -106,7 +106,7 @@ export function createHub({ store, getBrain, handlers, version }) {
         if (!text) return send(res, 400, { error: 'texto vazio' });
         handlers.onPhoneAsk?.(text);
         const out = await getBrain().ask(String(text).slice(0, 4000), { device: 'celular', onTool: handlers.onTool });
-        handlers.onPhoneReply?.(text, out.reply);
+        handlers.onPhoneReply?.(text, out.reply, out.results);
         return send(res, 200, out);
       }
       if (url.pathname === '/api/state') return send(res, 200, await handlers.state());

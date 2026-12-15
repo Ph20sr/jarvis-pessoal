@@ -1,9 +1,24 @@
 import { createOrb, applyTheme } from '../shared/orb.mjs';
 import { createListener } from './voice.mjs';
+import { cardFor, newsCard, CARD_CSS } from '../shared/cards.mjs';
+
+const st = document.createElement('style');
+st.textContent = CARD_CSS;
+document.head.appendChild(st);
 
 const $ = (id) => document.getElementById(id);
 const shell = $('shell');
-const orb = createOrb($('orb'));
+const orbRaw = createOrb($('orb'));
+const meterDots = [...document.querySelectorAll('#meter i')];
+const orb = {
+  ...orbRaw,
+  setState: (x) => orbRaw.setState(x),
+  setColors: (c) => orbRaw.setColors(c),
+  setLevel(v) {
+    orbRaw.setLevel(v);
+    meterDots.forEach((d, i) => (d.style.height = `${4 + Math.max(0, v * 16 * (0.5 + Math.abs(Math.sin(Date.now() / 120 + i))))}px`));
+  },
+};
 let cfg = await window.api.getConfig();
 let listener = null;
 let collapseTimer = 0;
@@ -80,6 +95,12 @@ document.addEventListener('keydown', (e) => {
 });
 
 $('btnCfg').onclick = () => window.api.openSettings();
+$('btnClose').onclick = () => {
+  stopSpeaking();
+  listener?.cancel();
+  setState('idle');
+  close();
+};
 $('btnKey').onclick = () => open(true);
 $('btnMic').onclick = () => startListening();
 
@@ -174,7 +195,7 @@ const TOOL_LABEL = {
   whatsapp: 'WhatsApp', email: 'e-mail', telegram: 'Telegram', claude_code: 'Claude Code', atalho: 'atalho', fechar_app: 'fechando app',
 };
 window.api.onTool(({ name, ok }) => {
-  if (name === 'falar') return;
+  if (['falar', 'hora', 'clima', 'agenda', 'tarefas', 'noticias', 'tocar_youtube', 'info_pc'].includes(name)) return;
   const c = document.createElement('span');
   c.className = 'chip tool';
   c.textContent = `${ok ? '✓' : '✗'} ${TOOL_LABEL[name] || name}`;
@@ -190,6 +211,7 @@ async function ask(text) {
   $('you').textContent = text;
   $('reply').innerHTML = '<span class="dots"><span>•</span><span>•</span><span>•</span></span>';
   $('chips').innerHTML = '';
+  $('cards').innerHTML = '';
   setState('thinking', 'Pensando…');
   let out;
   try {
@@ -198,6 +220,7 @@ async function ask(text) {
     out = { reply: 'Deu um erro aqui: ' + e.message, error: true };
   }
   $('reply').textContent = out.reply;
+  await renderCards(out.results);
   if (out.error) setState('error', 'Problema com a IA');
   else setState('idle');
   await speak(out.reply);
@@ -206,8 +229,38 @@ async function ask(text) {
     addChip('Não', () => ask('não'));
     if (listener) startListening();
   }
-  scheduleClose(out.reply.length > 160 ? 14000 : 8000);
+  scheduleClose($('cards').innerHTML ? 20000 : out.reply.length > 160 ? 14000 : 8000);
 }
+
+// ---- cartões (hora, clima, seu dia, notícias, tocando agora) ----
+let news = { items: [], i: 0 };
+async function renderCards(results) {
+  const box = $('cards');
+  box.innerHTML = '';
+  if (!results?.length) return;
+  let state = {};
+  if (results.some((r) => r.tool === 'tarefas')) state = await window.api.state().catch(() => ({}));
+  const seen = new Set();
+  for (const r of results) {
+    if (seen.has(r.tool)) continue;
+    seen.add(r.tool);
+    if (r.tool === 'noticias') news = { items: r.out.manchetes || [], i: 0 };
+    const html = cardFor(r.tool, r.out, { reminders: state.reminders || [], newsIndex: 0 });
+    if (html) box.insertAdjacentHTML('beforeend', html);
+  }
+}
+$('cards').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  if (b.dataset.act === 'open') window.api.openExternal(b.dataset.url);
+  if (b.dataset.act === 'news-next' && news.items.length) {
+    news.i = (news.i + 1) % news.items.length;
+    const card = b.closest('.card');
+    card.outerHTML = newsCard(news.items, news.i);
+    clearTimeout(collapseTimer);
+    scheduleClose(20000);
+  }
+});
 
 function addChip(label, fn) {
   const c = document.createElement('button');
@@ -236,6 +289,7 @@ function startListening() {
   $('you').textContent = '';
   $('reply').textContent = '';
   $('chips').innerHTML = '';
+  $('cards').innerHTML = '';
   setState('listening', 'Ouvindo…');
   listener.listenNow();
 }
@@ -252,6 +306,7 @@ async function initVoice() {
         $('you').textContent = '';
         $('reply').textContent = '';
         $('chips').innerHTML = '';
+        $('cards').innerHTML = '';
         setState('listening', 'Ouvindo…');
         new Audio('data:audio/wav;base64,' + chime()).play().catch(() => {});
       },
@@ -311,16 +366,19 @@ window.api.onEvent(async (ev) => {
     $('you').textContent = '';
     $('reply').textContent = ev.text;
     $('chips').innerHTML = '';
+    $('cards').innerHTML = '';
     await speak(ev.text);
     scheduleClose(10000);
   } else if (ev.kind === 'phone-ask') {
     open(false);
     $('you').textContent = '📱 ' + ev.text;
+    $('cards').innerHTML = '';
     $('reply').innerHTML = '<span class="dots"><span>•</span><span>•</span><span>•</span></span>';
     $('chips').innerHTML = '';
   } else if (ev.kind === 'phone-reply') {
     $('reply').textContent = ev.text;
-    scheduleClose(6000);
+    await renderCards(ev.results);
+    scheduleClose($('cards').innerHTML ? 15000 : 6000);
   } else if (ev.kind === 'hide-soon') {
     close();
     window.api.interactive(false);

@@ -8,7 +8,7 @@ export const DEFAULT_CONFIG = {
   name: 'Jarvis',
   userName: '',
   personality: 'parceiro',
-  theme: 'ciano',
+  theme: 'lima',
   wakeEnabled: true,
   wakeWord: '',
   voiceEngine: 'piper',

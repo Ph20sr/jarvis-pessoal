@@ -4,6 +4,12 @@ export function createPhoneTools({ getState, save, open, copy, notifyAt }) {
   return [
     { name: 'falar', description: 'Responde algo.', parameters: { type: 'object', properties: { texto: { type: 'string' } } }, run: async (a) => ({ ok: true, fala: a.texto }) },
     {
+      name: 'hora',
+      description: 'Hora e data de agora.',
+      parameters: { type: 'object', properties: {} },
+      run: async () => ({ ok: true, fala: `Agora são ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.` }),
+    },
+    {
       name: 'abrir_site',
       description: 'Abre um site ou link no celular.',
       parameters: { type: 'object', properties: { url: { type: 'string' } }, required: ['url'] },
@@ -74,9 +80,15 @@ export function createPhoneTools({ getState, save, open, copy, notifyAt }) {
         const g = (await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${enc(a.cidade || 'São Paulo')}&count=1&language=pt`)).json()).results?.[0];
         if (!g) return { ok: false, erro: 'cidade não encontrada' };
         const w = await (
-          await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=2`)
+          await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m,apparent_temperature,weather_code&hourly=temperature_2m,weather_code,precipitation_probability&forecast_hours=12&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=2`)
         ).json();
-        return { ok: true, cidade: g.name, agora: w.current, dias: w.daily };
+        return {
+          ok: true,
+          cidade: g.name + (g.admin1 ? ', ' + g.admin1 : ''),
+          agora: { temperatura: w.current.temperature_2m, sensacao: w.current.apparent_temperature, codigo: w.current.weather_code, condicao: '' },
+          proximos_dias: [{ max: w.daily.temperature_2m_max[0], min: w.daily.temperature_2m_min[0], chance_chuva: w.daily.precipitation_probability_max[0] }],
+          por_hora: (w.hourly?.time || []).slice(1, 6).map((t, i) => ({ hora: t.slice(11, 13) + 'h', temp: w.hourly.temperature_2m[i + 1], codigo: w.hourly.weather_code[i + 1], chuva: w.hourly.precipitation_probability?.[i + 1] ?? 0 })),
+        };
       },
     },
     {
