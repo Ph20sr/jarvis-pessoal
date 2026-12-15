@@ -1,0 +1,42 @@
+{
+  "name": "jarvis-barra",
+  "productName": "Jarvis Barra",
+  "version": "1.0.0",
+  "description": "Assistente pessoal com voz que vive no topo da tela, conectado ao celular.",
+  "main": "main.mjs",
+  "type": "module",
+  "author": "Pedro",
+  "license": "Apache-2.0",
+  "scripts": {
+    "start": "electron .",
+    "recursos": "node scripts/fetch-resources.mjs",
+    "test": "node --test test/*.test.mjs",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "dependencies": {
+    "vosk-browser": "^0.0.8",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^39.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.jarvispessoal.barra",
+    "productName": "Jarvis Barra",
+    "artifactName": "Jarvis-Barra-Instalador.${ext}",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.mjs", "preload.cjs", "core/**", "shared/**", "renderer/**", "build/icon.png", "node_modules/**", "package.json"],
+    "asarUnpack": ["core/bridge.ps1"],
+    "extraResources": [{ "from": "resources", "to": "res", "filter": ["**/*"] }],
+    "win": { "target": "nsis", "icon": "build/icon.png" },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "runAfterFinish": true,
+      "shortcutName": "Jarvis Barra"
+    }
+  }
+}
